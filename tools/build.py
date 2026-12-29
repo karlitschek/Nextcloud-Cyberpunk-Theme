@@ -28,7 +28,7 @@ def stylesheet():
         f"src:url(data:font/woff2;base64,{b64(SRC / 'fonts' / f'{slug}-{subset}-{weight}-normal.woff2')}) format('woff2')}}\n"
         for family, slug, files in FONTS for weight, weights in files for subset in RANGES)
     style = lambda name: (SRC / 'styles' / name).read_text()
-    css = style('theme.css').replace('/*FONTS*/', faces).replace('/*APPS*/', style('apps.css')) + style('overdrive.css')
+    css = style('theme.css').replace('/*FONTS*/', faces).replace('/*APPS*/', style('apps.css')) + style('overdrive.css') + style('hyperdrive.css')
     return re.sub(r'/\*IMG:(\w+)\*/', lambda m: f"url(data:image/webp;base64,{b64(SRC / 'images' / f'city-{m[1]}.webp')})", css)
 
 
@@ -40,7 +40,7 @@ def build(browser, css):
     manifest = json.loads((SRC / 'manifests' / f'{browser}.json').read_text())
     (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     (out / 'theme.css').write_text(css)
-    files = ['content.js', 'fx.js', 'sound.js', 'popup.html', 'popup.css', 'popup.js']
+    files = ['settings.js', 'content.js', 'fx.js', 'hyper.js', 'sound.js', 'popup.html', 'popup.css', 'popup.js']
     if browser == 'chrome':
         files.append('background.js')
     for name in files:

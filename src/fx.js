@@ -21,6 +21,10 @@
 	let party = null
 	let busyUntil = 0, lastGesture = -1e4
 
+	// Hyperdrive's extras, when they are on and there is somewhere to draw them.
+	let hyperOn = false
+	const hyper = () => hyperOn && moving() && !paused ? globalThis.NeonHarborHyper : null
+
 	const inCall = () => !!document.querySelector('#call-container, .in-call')
 	const moving = () => cfg.motion && !still.matches
 
@@ -107,7 +111,9 @@
 		combo = now - lastClick < 900 ? combo + 1 : 0
 		lastClick = lastSound = now
 		const kind = classify(el)
-		play(kind, Math.min(combo, 14))
+		const special = hyper()?.event(kind, x, y, combo)
+		if (special) play(special)
+		else play(kind, Math.min(combo, 14))
 		burst(x, y, ['nav', 'star', 'open', 'close'].includes(kind) ? 'tap' : kind)
 		if (combo >= 4) shout(x, y, `×${combo + 1}`)
 		if (kind === 'delete') jolt()
@@ -132,6 +138,7 @@
 	}
 
 	function complete(x, y) {
+		hyper()?.event('complete', x, y)
 		play('complete')
 		burst(x, y, 'complete')
 		botGo(x, y, 'love')
@@ -143,16 +150,30 @@
 		if (field) {
 			// Reads only whether a key makes a character, never which one.
 			if (event.key === 'Enter' && !event.shiftKey && field.closest('.new-message-form, .new-message, .rich-contenteditable')) {
-				if (field.textContent.trim() || field.value) { play('send'); const r = field.getBoundingClientRect(); burst(r.right - 20, r.top + 10, 'primary') }
-			} else if (cfg.typing && !event.metaKey && !event.ctrlKey && (event.key.length === 1 || event.key === 'Backspace')) play('type')
+				if (field.textContent.trim() || field.value) { play('send'); const r = field.getBoundingClientRect(); burst(r.right - 20, r.top + 10, 'primary'); hyper()?.event('send', r.right, r.top) }
+			} else if (!event.metaKey && !event.ctrlKey && (event.key.length === 1 || event.key === 'Backspace')) {
+				if (cfg.typing) play('type')
+				if (hyper()) { const at = caret(field); hyper().event('type', at.x, at.y) }
+			}
 			return
 		}
 		if (event.key === 'Escape' && party) stopParty()
 		if (event.metaKey || event.ctrlKey || event.altKey || event.key.length !== 1) return
-		typed = (typed + event.key.toLowerCase()).slice(-5)
-		if (typed === 'party') startParty()
+		typed = (typed + event.key.toLowerCase()).slice(-8)
+		if (typed.endsWith('party')) startParty()
+		else if (!hyper()?.word(typed)) return
+		typed = ''
 	}
 	let typed = ''
+
+	function caret(field) {
+		const r = field.getBoundingClientRect()
+		if (field.isContentEditable) {
+			const range = getSelection().rangeCount && getSelection().getRangeAt(0).getBoundingClientRect()
+			if (range && (range.x || range.y)) return { x: range.right, y: range.top + 6 }
+		}
+		return { x: Math.min(r.right - 14, r.left + 24 + (field.value?.length ?? 0) * 8), y: r.top + 8 }
+	}
 
 	let hovered = null
 	function onOver(event) {
@@ -167,7 +188,7 @@
 		const toast = (node) => {
 			const kind = /toast[-_]error/.test(node.className) ? 'error' : /toast[-_]success/.test(node.className) ? 'success' : 'info'
 			play(kind)
-			if (kind === 'error') { jolt(); botMood('shock') }
+			if (kind === 'error') { jolt(); botMood('shock'); hyper()?.event('error') }
 			if (kind === 'success') botMood('love')
 		}
 		// Newer toasts live in one container that arrives with the first of them.
@@ -274,15 +295,19 @@
 		botHome()
 	}
 
+	// Swims its own lap of the sky, or goes where it's told.
 	function whale(g, t, w, h, c) {
 		const L = Math.min(680, w * 0.5), span = w + L * 2.4
-		const x0 = w + L * 0.5 - ((t * 26 + w * 0.72) % span), y0 = h * 0.23 + Math.sin(t * 0.3) * 24
+		g.save()
+		g.globalAlpha = 0.62 + Math.sin(t * 2.3) * 0.1
+		drawWhale(g, t, w + L * 0.5 - ((t * 26 + w * 0.72) % span), h * 0.23 + Math.sin(t * 0.3) * 24, L, c)
+		g.restore()
+	}
+	function drawWhale(g, t, x0, y0, L, c) {
 		const half = (u) => L * 0.135 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.62)), 0.75) + L * 0.012
 		const spine = (u) => y0 + Math.sin(t * 1.1 - u * 3.4) * L * 0.07 * u * u - Math.sin(u * Math.PI) * L * 0.02
 		const N = 30, at = (u) => x0 + u * L
 		g.save()
-		// A projection flickers now and then.
-		g.globalAlpha = 0.62 + Math.sin(t * 2.3) * 0.1
 		g.globalCompositeOperation = 'lighter'
 		const trace = () => {
 			g.beginPath()
@@ -319,6 +344,7 @@
 			beam.addColorStop(0, c[i] + '44'); beam.addColorStop(1, c[i] + '00')
 			g.fillStyle = beam; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, a - 0.07, a + 0.07); g.fill()
 		}
+		if (hyper()) { hyper().drawBack(g, now, dt, w, h, c); g.globalCompositeOperation = 'lighter' }
 		whale(g, t, w, h, c)
 		for (const car of cars) {
 			car.x += car.v * dt
@@ -349,7 +375,7 @@
 		g.globalCompositeOperation = 'source-over'
 	}
 
-	function drawFront(dt) {
+	function drawFront(dt, now) {
 		const g = front.getContext('2d')
 		g.clearRect(0, 0, front.width, front.height)
 		g.globalCompositeOperation = 'lighter'
@@ -369,8 +395,21 @@
 			else { g.strokeStyle = s.color; g.lineWidth = 2; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 0.035, s.y - s.vy * 0.035); g.stroke() }
 		}
 		g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
+		if (hyper() && !paused) hyper().drawFront(g, now, dt, front.width, front.height, COLORS[cfg.palette])
 		rings = rings.filter((r) => r.life > 0)
 		sparks = sparks.filter((s) => s.life > 0)
+	}
+
+	// Watches the real frame rate and settles for less when the computer can't keep up.
+	let paceFrom = 0, frames = 0, slow = 0
+	function pace(now) {
+		frames++
+		if (now - paceFrom < 1500) return
+		const rate = frames / (now - paceFrom) * 1000
+		// A gap this long means the tab was hidden, not slow.
+		if (now - paceFrom < 4000 && document.hasFocus()) slow = rate < 32 ? slow + 1 : 0
+		if (slow === 3) document.documentElement.classList.add('nh-lite')
+		paceFrom = now; frames = 0
 	}
 
 	let last = 0, dirty = false
@@ -378,11 +417,12 @@
 		frame = requestAnimationFrame(loop)
 		const dt = Math.min(0.05, (now - last) / 1000)
 		last = now
+		if (moving()) pace(now)
 		if (moving()) {
 			// 30 frames a second is plenty for weather; calls get the machine to themselves.
-			if (now - lastBack > 31) { if (now > busyUntil) { busyUntil = now + 1000; paused = inCall() } if (!paused) drawBack(now, Math.min(0.1, (now - lastBack) / 1000)); lastBack = now }
+			if (now - lastBack > (document.documentElement.classList.contains('nh-lite') ? 62 : 31)) { if (now > busyUntil) { busyUntil = now + 1000; paused = inCall() } if (!paused) drawBack(now, Math.min(0.1, (now - lastBack) / 1000)); lastBack = now }
 		} else if (!frozen) { drawBack(now, 0); frozen = true }
-		if (sparks.length || rings.length) { drawFront(dt); dirty = true } else if (dirty) { front.getContext('2d').clearRect(0, 0, front.width, front.height); dirty = false }
+		if (sparks.length || rings.length || (hyper() && !paused)) { drawFront(dt, now); dirty = true } else if (dirty) { front.getContext('2d').clearRect(0, 0, front.width, front.height); dirty = false }
 	}
 	let paused = false, frozen = false
 
@@ -415,6 +455,10 @@
 		}
 	}
 	function stop() {
+		globalThis.NeonHarborHyper.stop()
+		hyperOn = false
+		slow = 0
+		document.documentElement.classList.remove('nh-lite')
 		cancelAnimationFrame(frame)
 		if (party) stopParty()
 		abort?.abort(); observer?.disconnect(); host?.remove()
@@ -425,8 +469,8 @@
 	globalThis.NeonHarborFX = {
 		update(next) {
 			const changed = cfg?.palette !== next.palette
-			cfg = { ...next, sound: globalThis.NeonHarborSoundLevel(next.sound) }
-			if (!cfg.overdrive) { if (host) stop(); return }
+			cfg = next
+			if (cfg.mode === 'calm') { if (host) stop(); return }
 			if (!host) start()
 			frozen = false
 			if (synth) { synth.setVolume(cfg.volume, cfg.sound); if (changed) synth.setPalette(cfg.palette) }
@@ -435,8 +479,14 @@
 				bot.innerHTML = BOT
 				host.append(bot); botHome()
 			} else if (!cfg.drone && bot) { bot.remove(); bot = null }
+			const want = cfg.mode === 'hyper'
+			if (want && !hyperOn) globalThis.NeonHarborHyper.start({ host: () => host, bot: () => bot, play, whale: drawWhale, shout, colors: () => COLORS[cfg.palette] })
+			else if (!want && hyperOn) globalThis.NeonHarborHyper.stop()
+			hyperOn = want
+			if (want) globalThis.NeonHarborHyper.drones(cfg.drone && moving())
 		},
 		off() { if (host) stop() },
 		party: startParty,
+		surprise() { if (hyper()) hyper().surprise(); else startParty() },
 	}
 })()

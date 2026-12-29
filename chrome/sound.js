@@ -8,7 +8,7 @@
 	}
 
 	// Evens out loudness: clicks sit under the big moments, typing under clicks.
-	const LEVEL = { hover: 3, tap: 5, primary: 2.6, nav: 7, on: 2, off: 2, open: 7, close: 7, star: 2.3, send: 2.5, type: 5, delete: 1.3, drop: 4, success: 2, complete: 1.1, error: 1.1, info: 2, chirp: 2.7, boot: 1.4, thunder: 7, beat: 3 }
+	const LEVEL = { hover: 3, tap: 5, primary: 2.6, nav: 7, on: 2, off: 2, open: 7, close: 7, star: 2.3, send: 2.5, type: 5, delete: 1.3, drop: 4, success: 2, complete: 1.1, error: 1.1, info: 2, chirp: 2.7, boot: 1.4, thunder: 7, beat: 3, warp: 3, blackhole: 1.6, whalesong: 3, kraken: 1.6, knock: 2.4, roll: 2.4, overload: 1.3, babble: 2.2 }
 
 	class Synth {
 		constructor(ctx, destination = ctx.destination) {
@@ -128,6 +128,21 @@
 			for (const [i, n] of [0, 3, 5, 8, 10].entries()) s.tone(s.note(n), { at: 0.65 + i * 0.045, d: 0.8, g: 0.12, detune: i * 6 })
 		},
 		thunder: (s) => { s.noise({ from: 240, to: 50, d: 1.8, g: 0.3, type: 'lowpass', attack: 0.09 }); s.noise({ from: 100, to: 40, at: 0.35, d: 1.7, g: 0.32, type: 'lowpass', attack: 0.2 }) },
+		// Hyperdrive
+		warp: (s) => { s.tone(90, { to: 1500, d: 0.5, g: 0.1, attack: 0.25, cut: 5000 }); s.tone(92, { to: 1520, d: 0.5, g: 0.1, attack: 0.25, cut: 5000, detune: 14 }); s.noise({ from: 200, to: 9000, d: 0.55, g: 0.14, q: 2, attack: 0.3 }); s.tone(120, { to: 32, at: 0.5, d: 0.35, g: 0.22, wave: 'sine' }) },
+		blackhole: (s) => {
+			for (const det of [0, 18, -23]) s.tone(420, { to: 26, d: 0.95, g: 0.13, detune: det, cut: 3000 })
+			s.noise({ from: 5000, to: 70, d: 0.95, g: 0.18, q: 3, attack: 0.3 })
+			s.tone(44, { to: 24, at: 0.75, d: 0.5, g: 0.35, wave: 'sine' })
+			s.tone(30, { to: 900, at: 1.12, d: 0.16, g: 0.13, wave: 'sine' }); s.noise({ from: 900, to: 5200, at: 1.14, d: 0.14, g: 0.15 })
+		},
+		whalesong: (s) => { for (const [at, a, b, d] of [[0, 170, 310, 1.1], [0.95, 330, 140, 1.4], [2.2, 190, 420, 0.8], [2.9, 410, 120, 1.6]]) { s.tone(a, { to: b, at, d, g: 0.13, wave: 'sine', attack: 0.25, cut: 1400 }); s.tone(a * 2.01, { to: b * 1.98, at, d, g: 0.03, wave: 'sine', attack: 0.3, cut: 2400 }) } },
+		kraken: (s) => { for (const det of [0, 40, -55]) s.tone(62, { to: 38, d: 1.6, g: 0.18, wave: 'sawtooth', attack: 0.3, detune: det, cut: 700 }); s.tone(130, { to: 58, at: 0.15, d: 1.2, g: 0.13, wave: 'square', attack: 0.3, cut: 500 }); s.noise({ from: 500, to: 2600, d: 1.1, g: 0.18, type: 'lowpass', attack: 0.2 }) },
+		knock: (s) => { for (const at of [0.75, 0.93, 1.11]) s.tone(130, { to: 60, at, d: 0.09, g: 0.3, wave: 'sine' }); s.noise({ from: 300, to: 1500, d: 0.6, g: 0.06, attack: 0.3 }) },
+		roll: (s) => { s.tone(180, { to: 1300, d: 0.7, g: 0.12, wave: 'sine', attack: 0.1 }); s.tone(1300, { to: 160, at: 0.7, d: 0.7, g: 0.12, wave: 'sine' }); s.noise({ from: 400, to: 3500, d: 1.3, g: 0.07, attack: 0.6 }) },
+		overload: (s) => { for (let i = 0; i < 16; i++) s.tone(s.note(3 + i), { at: i * 0.03, d: 0.35, g: 0.09 }); s.tone(80, { to: 24, at: 0.48, d: 1, g: 0.55, wave: 'sine' }); s.noise({ from: 7000, to: 90, at: 0.48, d: 1.1, g: 0.25, type: 'lowpass' }) },
+		// Robot chatter; x is how much the drone has to say.
+		babble: (s, x) => { for (let i = 0; i < Math.min(9, 2 + x / 4); i++) { const f = 420 + Math.random() * 620; s.tone(f, { to: f * (0.7 + Math.random() * 0.7), at: i * 0.075, d: 0.065, g: 0.055, wave: i % 2 ? 'square' : 'triangle', cut: 2600 }) } },
 		// One sixteenth note of the party loop; x counts steps.
 		beat: (s, x) => {
 			const bar = [0, 0, -2, 1][Math.floor(x / 16) % 4], i = x % 16
@@ -140,11 +155,8 @@
 	}
 
 	// The subtle level: only sounds that tell you something, at under half the loudness.
-	const SUBTLE = new Set(['primary', 'on', 'off', 'star', 'send', 'delete', 'drop', 'success', 'complete', 'error', 'info', 'beat'])
-	// Settings from before 2.2 stored on or off.
-	const soundLevel = (value) => value === true ? 'full' : value === false ? 'off' : ['off', 'subtle', 'full'].includes(value) ? value : 'full'
+	const SUBTLE = new Set(['primary', 'on', 'off', 'star', 'send', 'delete', 'drop', 'success', 'complete', 'error', 'info', 'beat', 'blackhole'])
 
-	globalThis.NeonHarborSoundLevel = soundLevel
 	globalThis.NeonHarborAllows = (level, name) => level === 'full' || (level === 'subtle' && SUBTLE.has(name))
 	globalThis.NeonHarborSynth = Synth
 	globalThis.NeonHarborSounds = Object.keys(SOUNDS)

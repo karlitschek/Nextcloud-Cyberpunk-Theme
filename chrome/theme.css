@@ -378,3 +378,49 @@ html[data-nh-still] *, html[data-nh-still] *::before, html[data-nh-still] *::aft
 	html[data-nh-over] *, html[data-nh-over] *::before, html[data-nh-over] *::after, html.nh-party::after { animation: none !important; transition: none !important; }
 }
 @media print { #neon-harbor { display: none !important; } }
+
+/* ---------- Hyperdrive: on top of Overdrive ---------- */
+html.nh-lean #content { transform: perspective(1700px) rotateX(var(--nh-rx, 0deg)) rotateY(var(--nh-ry, 0deg)); }
+
+@media (prefers-reduced-motion: no-preference) {
+/* Zero gravity */
+html[data-nh-hyper]:not([data-nh-still]) #app-dashboard .panel { animation: nh-float 5.5s ease-in-out infinite alternate; }
+html[data-nh-hyper]:not([data-nh-still]) #app-dashboard .panels > :nth-child(2n) .panel, html[data-nh-hyper]:not([data-nh-still]) #app-dashboard .panel:nth-child(2n) { animation-duration: 7s; animation-direction: alternate-reverse; }
+@keyframes nh-float { from { translate: 0 -7px; rotate: -.7deg; } to { translate: 0 9px; rotate: .7deg; } }
+html[data-nh-hyper]:not([data-nh-still]) .files-list__row-icon { animation: nh-bob 2.6s ease-in-out infinite alternate; }
+html[data-nh-hyper]:not([data-nh-still]) .files-list__row:nth-child(2n) .files-list__row-icon { animation-delay: -1.3s; }
+html[data-nh-hyper]:not([data-nh-still]) .files-list__row:nth-child(3n) .files-list__row-icon { animation-duration: 1.9s; }
+@keyframes nh-bob { from { translate: 0 -2px; rotate: -7deg; } to { translate: 0 2px; rotate: 7deg; } }
+
+/* Foil: the main things shimmer */
+html[data-nh-hyper]:not([data-nh-still]) :is(.button-vue--primary, .button-vue--vue-primary, button.primary, input[type=submit].primary) {
+	background: linear-gradient(100deg, var(--nh-hot), var(--nh-spark), var(--nh-cold), var(--nh-hot)) 0 0 / 300% 100% !important;
+	animation: nh-current 2.8s linear infinite !important;
+}
+html[data-nh-hyper]:not([data-nh-still]) .app-navigation-entry.active { background: linear-gradient(100deg, color-mix(in srgb, var(--nh-hot) 65%, var(--nh-ink)), color-mix(in srgb, var(--nh-cold) 45%, var(--nh-ink)), color-mix(in srgb, var(--nh-hot) 65%, var(--nh-ink))) 0 0 / 300% 100% !important; animation: nh-current 4s linear infinite; }
+html[data-nh-hyper]:not([data-nh-still]) #app-dashboard > h2 {
+	background: linear-gradient(90deg, var(--nh-hot), #fff, var(--nh-cold), var(--nh-spark), var(--nh-hot)) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text;
+	color: transparent !important; text-shadow: none !important; filter: drop-shadow(0 0 14px var(--nh-hot)); animation: nh-current 5s linear infinite;
+}
+html[data-nh-hyper]:not([data-nh-still]) .button-vue:hover:not(:disabled) .button-vue__icon { animation: nh-spin .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes nh-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+html[data-nh-hyper]:not([data-nh-still]) .avatardiv { animation: nh-bob 3s ease-in-out infinite alternate; }
+
+}
+
+/* The swarm and its opinions */
+.nh-mini { transition: none; width: 28px; height: 24px; z-index: 2147482350; }
+.nh-mini svg { width: 28px; height: 24px; }
+.nh-say {
+	position: absolute; left: 40px; top: 34px; width: max-content; max-width: 230px; padding: 7px 12px; font: 600 14px/1.3 'NH Chakra', sans-serif;
+	color: var(--nh-ink); background: var(--nh-cold); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); animation: nh-say .16s ease-out;
+}
+.nh-say.left { left: auto; right: 34px; }
+@keyframes nh-say { from { transform: scale(.4); opacity: 0; } }
+html[data-nh-hyper]:not([data-nh-still]) .nh-combo { font-size: 56px; }
+
+/* Slower computers: drop what costs most and shows least */
+html.nh-lite, html.nh-lite body, html.nh-lite [data-themes] { --filter-background-blur: none !important; }
+html.nh-lite :is(.files-list__row-icon, .avatardiv) { animation: none !important; }
+html.nh-lite :is(.app-navigation-entry.active, .files-list__row-icon .material-design-icon, .message--outgoing, .outgoing) { filter: none !important; }
+html.nh-lite #app-dashboard .panel { animation: none !important; }

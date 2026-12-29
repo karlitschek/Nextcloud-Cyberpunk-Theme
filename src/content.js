@@ -5,7 +5,7 @@
 	if (globalThis.NeonHarborReady) return
 	globalThis.NeonHarborReady = true
 	const api = globalThis.browser ?? globalThis.chrome
-	const DEFAULTS = { enabled: true, palette: 'night', glow: true, scan: true, overdrive: true, motion: true, drone: true, sound: 'full', typing: true, volume: 0.6, offSites: [] }
+	const SETTINGS = globalThis.NeonHarborSettings
 	const CACHE = 'neon-harbor'
 	const root = document.documentElement
 	let isNextcloud = false
@@ -13,14 +13,15 @@
 
 	// The page keeps a small copy so the first paint is already right.
 	try { settings = JSON.parse(localStorage.getItem(CACHE)) } catch {}
-	settings = { ...DEFAULTS, ...settings }
+	settings = SETTINGS.read(settings)
 
 	function apply() {
 		if (!isNextcloud) return
 		const on = settings.enabled && !settings.offSites.includes(location.host)
 		root.toggleAttribute('data-nh-glow', on && settings.glow)
 		root.toggleAttribute('data-nh-scan', on && settings.scan)
-		root.toggleAttribute('data-nh-over', on && settings.overdrive)
+		root.toggleAttribute('data-nh-over', on && settings.mode !== 'calm')
+		root.toggleAttribute('data-nh-hyper', on && settings.mode === 'hyper')
 		root.toggleAttribute('data-nh-still', on && !settings.motion)
 		if (on) root.setAttribute('data-nh', settings.palette)
 		else root.removeAttribute('data-nh')
@@ -60,7 +61,7 @@
 	}
 
 	async function load() {
-		settings = { ...DEFAULTS, ...await api.storage.local.get(Object.keys(DEFAULTS)) }
+		settings = SETTINGS.read(await api.storage.local.get(SETTINGS.KEYS))
 		if (!isNextcloud) return
 		try { localStorage.setItem(CACHE, JSON.stringify(settings)) } catch {}
 		apply()
@@ -79,6 +80,6 @@
 	api.storage.onChanged.addListener((_, area) => { if (area === 'local') load() })
 	api.runtime.onMessage.addListener((message, _sender, reply) => {
 		if (message === 'status') reply({ isNextcloud, host: location.host })
-		if (message === 'party' && root.hasAttribute('data-nh-over')) globalThis.NeonHarborFX?.party()
+		if (root.hasAttribute('data-nh-over') && (message === 'party' || message === 'surprise')) globalThis.NeonHarborFX?.[message]()
 	})
 })()

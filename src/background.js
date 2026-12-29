@@ -1,7 +1,7 @@
 // Chrome only. Keeps the theme registered for exactly the sites the person
 // allowed, and themes tabs that are already open when a site is added.
 const ID = 'neon-harbor'
-const FILES = { css: ['theme.css'], js: ['sound.js', 'fx.js', 'content.js'] }
+const FILES = { css: ['theme.css'], js: ['settings.js', 'sound.js', 'hyper.js', 'fx.js', 'content.js'] }
 
 async function sync() {
 	const { origins = [] } = await chrome.permissions.getAll()

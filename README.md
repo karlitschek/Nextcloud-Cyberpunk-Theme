@@ -25,10 +25,45 @@
 | 💥 **Clicks explode** | Sparks and shockwaves, with a combo counter if you get carried away |
 | 🤖 **Bit** | A small drone that flies to where you click and has feelings about it |
 | 🗑️ **Consequences** | Deleting shakes the screen. Finishing a task throws confetti |
-| 🎛️ **A synth inside** | 21 sounds, generated live. Rapid clicks climb a musical scale |
+| 🎛️ **A synth inside** | Every sound is generated live. Rapid clicks climb a musical scale |
 | 🪩 **Party mode** | Type `party` outside a text field. `Esc` when the neighbours complain |
 
-Too much? Turn Overdrive off in the popup and keep the quieter theme. Typing sounds, animation and the drone also have their own switches.
+## Hyperdrive
+
+Overdrive wasn't enough, so the popup goes one further.
+
+<p align="center">
+<a href="docs/video/neon-harbor-hyperdrive-demo.mp4"><img src="docs/video/preview-hyperdrive.webp" width="100%" alt="Preview of Hyperdrive: barrel roll, kraken and black hole"></a>
+<br>
+<b><a href="docs/video/neon-harbor-hyperdrive-demo.mp4">Watch the 69-second Hyperdrive demo with sound</a></b>
+</p>
+
+| | |
+|:--|:--|
+| 🐙 **The kraken** | Lives in the harbour. Sometimes a tentacle comes up and knocks |
+| 🕳️ **Black holes** | Deleting opens one. It drags the interface in, then spits it back out |
+| 👊 **Shockwaves** | Every click shoves nearby rows, cards and panels out of the way |
+| 🚀 **Warp jumps** | Opening an app takes you through hyperspace |
+| 🛸 **The swarm** | Four more drones, and Bit now says what it thinks |
+| ✨ **Loose runes** | Random symbols fly off your cursor as you type |
+| 🏆 **Combo ranks** | Fourteen fast clicks in a row reach Overload |
+
+Click outside any text field and type a secret word:
+
+| Word | What happens |
+|:--|:--|
+| `flip` | Do a barrel roll |
+| `kraken` | You had to ask |
+| `whale` | A much closer whale |
+| `void` | A black hole under your pointer |
+| `jump` | Hyperspace, no destination |
+| `party` | Same as in Overdrive, only now with a kraken nearby |
+
+Or press **Surprise me** in the popup. Hyperdrive moves a lot, so if motion makes you queasy, stay in Overdrive or Calm.
+
+## Turn it down
+
+**Intensity** goes from Calm, the plain theme, through Overdrive to Hyperdrive. Typing sounds, animation and the drones also have their own switches.
 
 Sound has three levels:
 
@@ -80,6 +115,29 @@ Then build and sign the generated project.
 
 All screenshots show Nextcloud 35.0.4 with invented people and data. Click one for full size.
 
+### Hyperdrive
+
+<table>
+<tr>
+<td width="50%"><a href="docs/screenshots/hyperdrive/login.jpg"><img src="docs/thumbs/hyperdrive/login.jpg" alt="Login, with company"></a><br><sub>Login, with company</sub></td>
+<td width="50%"><a href="docs/screenshots/hyperdrive/dashboard.jpg"><img src="docs/thumbs/hyperdrive/dashboard.jpg" alt="Dashboard in zero gravity"></a><br><sub>Dashboard in zero gravity</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="docs/screenshots/hyperdrive/kraken.jpg"><img src="docs/thumbs/hyperdrive/kraken.jpg" alt="kraken"></a><br><sub><code>kraken</code></sub></td>
+<td width="50%"><a href="docs/screenshots/hyperdrive/barrel-roll.jpg"><img src="docs/thumbs/hyperdrive/barrel-roll.jpg" alt="flip"></a><br><sub><code>flip</code></sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="docs/screenshots/hyperdrive/black-hole.jpg"><img src="docs/thumbs/hyperdrive/black-hole.jpg" alt="void"></a><br><sub><code>void</code></sub></td>
+<td width="50%"><a href="docs/screenshots/hyperdrive/warp-jump.jpg"><img src="docs/thumbs/hyperdrive/warp-jump.jpg" alt="jump"></a><br><sub><code>jump</code></sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="docs/screenshots/hyperdrive/files.jpg"><img src="docs/thumbs/hyperdrive/files.jpg" alt="Files"></a><br><sub>Files</sub></td>
+<td width="50%"><a href="docs/screenshots/hyperdrive/deck.jpg"><img src="docs/thumbs/hyperdrive/deck.jpg" alt="Deck"></a><br><sub>Deck</sub></td>
+</tr>
+</table>
+
+### Overdrive
+
 <table>
 <tr>
 <td width="50%"><a href="docs/screenshots/overdrive/login.jpg"><img src="docs/thumbs/overdrive/login.jpg" alt="Login, with the whale passing overhead"></a><br><sub>Login, with the whale passing overhead</sub></td>
@@ -104,7 +162,7 @@ All screenshots show Nextcloud 35.0.4 with invented people and data. Click one f
 </table>
 
 <details>
-<summary><b>20 more with Overdrive off</b></summary>
+<summary><b>20 more in Calm</b></summary>
 <br>
 
 <table>
@@ -159,6 +217,7 @@ All screenshots show Nextcloud 35.0.4 with invented people and data. Click one f
 - **Private.** The extension makes no network requests of its own. Typing sounds check only whether a key makes a character; nothing you type is stored or sent.
 - **Only on your Nextcloud.** Chrome asks for access one site at a time. Safari lets you choose the sites, and the theme does nothing on pages that aren't a Nextcloud.
 - **Quiet in calls.** Sounds mute and the city pauses during Talk calls.
+- **Paces itself.** If your computer can't keep up, the extension drops the heaviest effects by itself.
 - **Easy on the eyes.** If your system is set to reduce motion, animation stays off.
 
 Built for Nextcloud 35. Other versions may work, but haven't been tested.
@@ -166,9 +225,11 @@ Built for Nextcloud 35. Other versions may work, but haven't been tested.
 ## Hack it
 
 ```text
-src/styles/      theme.css has the palettes, apps.css the per-app rules, overdrive.css the madness
+src/styles/      theme.css has the palettes, apps.css the per-app rules, overdrive.css and hyperdrive.css the madness
 src/sound.js     the synth and all of its sounds
+src/hyper.js     the kraken, black holes, the swarm and the secret words
 src/fx.js        the city, the whale, the drone, and what happens on a click
+src/settings.js  defaults, and upgrades from older versions
 src/content.js   finds Nextcloud and applies your settings
 src/popup.*      the controls
 safari/ chrome/  the built extensions, ready to load

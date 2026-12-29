@@ -1,8 +1,8 @@
 const api = globalThis.browser ?? globalThis.chrome
-const DEFAULTS = { enabled: true, palette: 'night', glow: true, scan: true, overdrive: true, motion: true, drone: true, sound: 'full', typing: true, volume: 0.6, offSites: [] }
-const SWITCHES = ['enabled', 'overdrive', 'typing', 'motion', 'drone', 'glow', 'scan']
+const SETTINGS = globalThis.NeonHarborSettings
+const SWITCHES = ['enabled', 'typing', 'motion', 'drone', 'glow', 'scan']
 const $ = (id) => document.getElementById(id)
-let settings = { ...DEFAULTS }
+let settings = SETTINGS.read()
 let host = null
 
 function render() {
@@ -10,7 +10,10 @@ function render() {
 	document.querySelector(`[name=palette][value=${settings.palette}]`).checked = true
 	for (const key of SWITCHES) $(key).checked = settings[key]
 	$('volume').value = settings.volume
-	$('over').hidden = !settings.overdrive
+	document.querySelector(`[name=mode][value=${settings.mode}]`).checked = true
+	document.body.classList.toggle('hyper', settings.mode === 'hyper')
+	$('over').hidden = settings.mode === 'calm'
+	$('surprise').hidden = settings.mode !== 'hyper'
 	document.querySelector(`[name=sound][value=${settings.sound}]`).checked = true
 	$('soundOptions').hidden = settings.sound === 'off'
 	$('typingRow').hidden = settings.sound !== 'full'
@@ -27,7 +30,7 @@ for (const key of SWITCHES) $(key).addEventListener('change', (e) => save({ [key
 // Preview what the choice will sound like.
 let synth = null
 function preview(name) {
-	if (settings.sound === 'off' || !settings.overdrive) return
+	if (settings.sound === 'off' || settings.mode === 'calm') return
 	synth ??= new globalThis.NeonHarborSynth(new AudioContext())
 	synth.ctx.resume()
 	synth.setPalette(settings.palette)
@@ -36,9 +39,10 @@ function preview(name) {
 }
 $('volume').addEventListener('change', (e) => { save({ volume: Number(e.target.value) }); preview('primary') })
 for (const radio of document.querySelectorAll('[name=sound]')) radio.addEventListener('change', () => { save({ sound: radio.value }); preview('primary') })
-$('party').addEventListener('click', async () => {
+for (const radio of document.querySelectorAll('[name=mode]')) radio.addEventListener('change', () => { save({ mode: radio.value }); preview(radio.value === 'hyper' ? 'warp' : 'primary') })
+for (const id of ['party', 'surprise']) $(id).addEventListener('click', async () => {
 	const [tab] = await api.tabs.query({ active: true, currentWindow: true })
-	try { await api.tabs.sendMessage(tab.id, 'party') } catch {}
+	try { await api.tabs.sendMessage(tab.id, id) } catch {}
 	window.close()
 })
 for (const radio of document.querySelectorAll('[name=palette]')) radio.addEventListener('change', () => { save({ palette: radio.value }); preview('success') })
@@ -49,8 +53,7 @@ $('site').addEventListener('change', (e) => {
 
 async function init() {
 	$('version').textContent = api.runtime.getManifest().version
-	settings = { ...DEFAULTS, ...await api.storage.local.get(Object.keys(DEFAULTS)) }
-	settings.sound = globalThis.NeonHarborSoundLevel(settings.sound)
+	settings = SETTINGS.read(await api.storage.local.get(SETTINGS.KEYS))
 	render()
 	let page = null, tab = null
 	try {
