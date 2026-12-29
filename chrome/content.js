@@ -5,7 +5,7 @@
 	if (globalThis.NeonHarborReady) return
 	globalThis.NeonHarborReady = true
 	const api = globalThis.browser ?? globalThis.chrome
-	const DEFAULTS = { enabled: true, palette: 'night', glow: true, scan: true, overdrive: true, motion: true, drone: true, sound: true, typing: true, volume: 0.6, offSites: [] }
+	const DEFAULTS = { enabled: true, palette: 'night', glow: true, scan: true, overdrive: true, motion: true, drone: true, sound: 'full', typing: true, volume: 0.6, offSites: [] }
 	const CACHE = 'neon-harbor'
 	const root = document.documentElement
 	let isNextcloud = false

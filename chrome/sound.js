@@ -43,7 +43,7 @@
 			this.echo.gain.value = this.pack.echo
 		}
 
-		setVolume(v) { this.master.gain.value = v * v * 1.4 }
+		setVolume(v, level = 'full') { this.master.gain.value = v * v * 1.4 * (level === 'subtle' ? 0.42 : 1) }
 
 		note(step) {
 			const { root, scale } = this.pack
@@ -139,6 +139,13 @@
 		},
 	}
 
+	// The subtle level: only sounds that tell you something, at under half the loudness.
+	const SUBTLE = new Set(['primary', 'on', 'off', 'star', 'send', 'delete', 'drop', 'success', 'complete', 'error', 'info', 'beat'])
+	// Settings from before 2.2 stored on or off.
+	const soundLevel = (value) => value === true ? 'full' : value === false ? 'off' : ['off', 'subtle', 'full'].includes(value) ? value : 'full'
+
+	globalThis.NeonHarborSoundLevel = soundLevel
+	globalThis.NeonHarborAllows = (level, name) => level === 'full' || (level === 'subtle' && SUBTLE.has(name))
 	globalThis.NeonHarborSynth = Synth
 	globalThis.NeonHarborSounds = Object.keys(SOUNDS)
 })()

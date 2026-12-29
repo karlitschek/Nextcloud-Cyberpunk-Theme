@@ -26,18 +26,18 @@
 
 	/* ---------- Sound ---------- */
 	function wake() {
-		if (!cfg?.sound) return null
+		if (!cfg || cfg.sound === 'off') return null
 		if (!synth) {
 			try { synth = new globalThis.NeonHarborSynth(new AudioContext({ latencyHint: 'interactive' })) } catch { return null }
 			synth.setPalette(cfg.palette)
-			synth.setVolume(cfg.volume)
+			synth.setVolume(cfg.volume, cfg.sound)
 		}
 		if (synth.ctx.state !== 'running') synth.ctx.resume().catch(() => {})
 		return synth
 	}
 	function play(name, x = 0) {
 		// Never play into a call: the microphone would pick it up.
-		if (!host || !cfg?.sound || inCall()) return
+		if (!host || !cfg || !globalThis.NeonHarborAllows(cfg.sound, name) || inCall()) return
 		if (name === 'hover' && !synth) return
 		const s = wake()
 		if (!s) return
@@ -425,11 +425,11 @@
 	globalThis.NeonHarborFX = {
 		update(next) {
 			const changed = cfg?.palette !== next.palette
-			cfg = next
+			cfg = { ...next, sound: globalThis.NeonHarborSoundLevel(next.sound) }
 			if (!cfg.overdrive) { if (host) stop(); return }
 			if (!host) start()
 			frozen = false
-			if (synth) { synth.setVolume(cfg.volume); if (changed) synth.setPalette(cfg.palette) }
+			if (synth) { synth.setVolume(cfg.volume, cfg.sound); if (changed) synth.setPalette(cfg.palette) }
 			if (cfg.drone && !bot) {
 				bot = document.createElement('div'); bot.className = 'nh-bot'; bot.dataset.mood = 'idle'
 				bot.innerHTML = BOT

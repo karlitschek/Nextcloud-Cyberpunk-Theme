@@ -28,7 +28,13 @@
 | 🎛️ **A synth inside** | 21 sounds, generated live. Rapid clicks climb a musical scale |
 | 🪩 **Party mode** | Type `party` outside a text field. `Esc` when the neighbours complain |
 
-Too much? Turn Overdrive off in the popup and keep the quieter theme. Sound, typing sounds, animation and the drone also have their own switches.
+Too much? Turn Overdrive off in the popup and keep the quieter theme. Typing sounds, animation and the drone also have their own switches.
+
+Sound has three levels:
+
+- **Full** plays everything.
+- **Subtle** plays only what tells you something, at under half the loudness: main buttons, switches, sending, uploads, deleting, finished tasks and notifications. No clicks, hovers, typing or thunder.
+- **Off** is silent.
 
 ## Three palettes
 

@@ -1,17 +1,19 @@
 const api = globalThis.browser ?? globalThis.chrome
-const DEFAULTS = { enabled: true, palette: 'night', glow: true, scan: true, overdrive: true, motion: true, drone: true, sound: true, typing: true, volume: 0.6, offSites: [] }
-const SWITCHES = ['enabled', 'overdrive', 'sound', 'typing', 'motion', 'drone', 'glow', 'scan']
+const DEFAULTS = { enabled: true, palette: 'night', glow: true, scan: true, overdrive: true, motion: true, drone: true, sound: 'full', typing: true, volume: 0.6, offSites: [] }
+const SWITCHES = ['enabled', 'overdrive', 'typing', 'motion', 'drone', 'glow', 'scan']
 const $ = (id) => document.getElementById(id)
 let settings = { ...DEFAULTS }
 let host = null
 
 function render() {
 	document.body.dataset.palette = settings.palette
-	document.querySelector(`[value=${settings.palette}]`).checked = true
+	document.querySelector(`[name=palette][value=${settings.palette}]`).checked = true
 	for (const key of SWITCHES) $(key).checked = settings[key]
 	$('volume').value = settings.volume
 	$('over').hidden = !settings.overdrive
-	$('soundOptions').hidden = !settings.sound
+	document.querySelector(`[name=sound][value=${settings.sound}]`).checked = true
+	$('soundOptions').hidden = settings.sound === 'off'
+	$('typingRow').hidden = settings.sound !== 'full'
 	$('site').checked = !settings.offSites.includes(host)
 }
 
@@ -25,15 +27,15 @@ for (const key of SWITCHES) $(key).addEventListener('change', (e) => save({ [key
 // Preview what the choice will sound like.
 let synth = null
 function preview(name) {
-	if (!settings.sound || !settings.overdrive) return
+	if (settings.sound === 'off' || !settings.overdrive) return
 	synth ??= new globalThis.NeonHarborSynth(new AudioContext())
 	synth.ctx.resume()
 	synth.setPalette(settings.palette)
-	synth.setVolume(settings.volume)
+	synth.setVolume(settings.volume, settings.sound)
 	synth.play(name)
 }
 $('volume').addEventListener('change', (e) => { save({ volume: Number(e.target.value) }); preview('primary') })
-$('sound').addEventListener('change', () => preview('on'))
+for (const radio of document.querySelectorAll('[name=sound]')) radio.addEventListener('change', () => { save({ sound: radio.value }); preview('primary') })
 $('party').addEventListener('click', async () => {
 	const [tab] = await api.tabs.query({ active: true, currentWindow: true })
 	try { await api.tabs.sendMessage(tab.id, 'party') } catch {}
@@ -46,7 +48,9 @@ $('site').addEventListener('change', (e) => {
 })
 
 async function init() {
+	$('version').textContent = api.runtime.getManifest().version
 	settings = { ...DEFAULTS, ...await api.storage.local.get(Object.keys(DEFAULTS)) }
+	settings.sound = globalThis.NeonHarborSoundLevel(settings.sound)
 	render()
 	let page = null, tab = null
 	try {

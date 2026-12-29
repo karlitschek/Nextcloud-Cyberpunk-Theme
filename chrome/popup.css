@@ -5,14 +5,14 @@
 body { margin: 0; padding: 13px 16px; min-width: 300px; background: var(--bg); color: var(--text); font: 15px/1.4 -apple-system, system-ui, sans-serif; }
 h1 { margin: 0; font-size: 19px; font-weight: 650; }
 #status { margin: 2px 0 10px; color: var(--dim); font-size: 13px; }
-fieldset { border: 0; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+fieldset:not(.levels) { border: 0; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 legend { padding: 0; margin-bottom: 6px; color: var(--dim); font-size: 13px; }
 .pal { position: relative; cursor: pointer; text-align: center; font-size: 13px; }
 .pal input { position: absolute; opacity: 0; }
 .pal img { display: block; width: 100%; height: 46px; object-fit: cover; object-position: 22% 60%; margin-bottom: 4px; outline: 1px solid var(--line); }
 .pal input:checked + img { outline: 2px solid var(--hot); }
 .pal input:focus-visible + img { outline: 3px solid var(--cold); }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 33px; border-top: 1px solid var(--line); cursor: pointer; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; border-top: 1px solid var(--line); cursor: pointer; }
 .row[hidden] { display: none; }
 .row b { font-weight: 600; overflow-wrap: anywhere; }
 .row input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 22px; margin: 0; background: var(--raise); position: relative; cursor: pointer; transition: background .12s; }
@@ -24,8 +24,17 @@ legend { padding: 0; margin-bottom: 6px; color: var(--dim); font-size: 13px; }
 #over { padding-inline-start: 14px; border-inline-start: 2px solid var(--hot); }
 #over[hidden], #soundOptions[hidden] { display: none; }
 input[type=range] { accent-color: var(--hot); width: 130px; }
-#party, #allow { width: 100%; min-height: 40px; margin: 4px 0 8px; border: 0; background: var(--hot); color: var(--bg); font: inherit; font-weight: 650; cursor: pointer; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+#party, #allow { width: 100%; min-height: 36px; margin: 4px 0 8px; border: 0; background: var(--hot); color: var(--bg); font: inherit; font-weight: 650; cursor: pointer; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
 #party:focus-visible, #allow:focus-visible { outline: 2px solid var(--bg); outline-offset: -5px; }
 #allow { margin: 4px 0 0; }
 #allow[hidden] { display: none; }
 .asking > :is(fieldset, .row, #over) { display: none; }
+.levels { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 7px 0 8px; display: flex; }
+.levels legend { float: left; width: 100%; margin: 0 0 6px; color: var(--text); font-size: inherit; }
+.levels { flex-wrap: wrap; }
+.levels label { flex: 1; cursor: pointer; text-align: center; }
+.levels input { position: absolute; opacity: 0; }
+.levels span { display: block; padding: 5px 0; background: var(--raise); color: var(--dim); }
+.levels input:checked + span { background: var(--hot); color: var(--bg); font-weight: 650; }
+.levels input:focus-visible + span { outline: 2px solid var(--cold); outline-offset: 2px; }
+h1 small { color: var(--dim); font-size: 13px; font-weight: 400; }
