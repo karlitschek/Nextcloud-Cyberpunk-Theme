@@ -1,0 +1,191 @@
+/* Neon Harbor: a cyberpunk skin for Nextcloud 35.
+ * Source file. tools/build.py inlines fonts and images, because Nextcloud's
+ * content security policy only allows same-origin and data: resources. */
+/*FONTS*/
+
+/* ---------- 1. Palettes ---------- */
+html[data-nh] {
+	--nh-bg: 13 11 29; --nh-ink: #07051a;
+	--nh-hover: #19153a; --nh-raise: #211b49; --nh-raise2: #30286a; --nh-line: #2c2560; --nh-edge: #7a70c0;
+	--nh-text: #eceafd; --nh-dim: #b3acdf;
+	--nh-hot: #ff3f97; --nh-hot-hover: #ff70b1; --nh-on-hot: #1a0210; --nh-tint: #3b1140; --nh-tint-hover: #521a56; --nh-tint-text: #ffc4df;
+	--nh-cold: #2fe3f2; --nh-spark: #ffc84a;
+	--nh-city: /*IMG:night*/;
+}
+html[data-nh=acid] {
+	--nh-bg: 7 19 20; --nh-ink: #020b0b;
+	--nh-hover: #0e2a2a; --nh-raise: #143636; --nh-raise2: #1f4e4c; --nh-line: #1b4442; --nh-edge: #55908a;
+	--nh-text: #e6f7f0; --nh-dim: #9dc7bd;
+	--nh-hot: #b8ff3d; --nh-hot-hover: #d0ff80; --nh-on-hot: #0c1600; --nh-tint: #1f3d14; --nh-tint-hover: #2b541a; --nh-tint-text: #dcffa6;
+	--nh-cold: #2deabf; --nh-spark: #fff08a;
+	--nh-city: /*IMG:acid*/;
+}
+html[data-nh=ember] {
+	--nh-bg: 24 12 14; --nh-ink: #0f0506;
+	--nh-hover: #321a1b; --nh-raise: #402223; --nh-raise2: #5c3030; --nh-line: #502a2a; --nh-edge: #a87268;
+	--nh-text: #fcece4; --nh-dim: #dbb0a2;
+	--nh-hot: #ff8a3a; --nh-hot-hover: #ffa768; --nh-on-hot: #1c0800; --nh-tint: #522012; --nh-tint-hover: #6b2b17; --nh-tint-text: #ffd3b4;
+	--nh-cold: #7fdcff; --nh-spark: #ffd75e;
+	--nh-city: /*IMG:ember*/;
+}
+
+/* ---------- 2. Nextcloud's own design tokens ---------- */
+html[data-nh], html[data-nh] body, html[data-nh] [data-themes],
+html[data-nh] [data-theme-dark], html[data-nh] [data-theme-light], html[data-nh] [data-theme-default] {
+	color-scheme: dark !important;
+	--color-main-background: rgb(var(--nh-bg)) !important;
+	--color-main-background-rgb: var(--nh-bg-c) !important;
+	--color-main-background-translucent: rgb(var(--nh-bg) / .95) !important;
+	--color-main-background-blur: rgb(var(--nh-bg) / .84) !important;
+	--filter-background-blur: blur(14px) saturate(1.3) !important;
+	--color-background-hover: var(--nh-hover) !important;
+	--color-background-dark: var(--nh-raise) !important;
+	--color-background-darker: var(--nh-raise2) !important;
+	--color-placeholder-light: var(--nh-raise) !important;
+	--color-placeholder-dark: var(--nh-raise2) !important;
+	--color-main-text: var(--nh-text) !important;
+	--color-text-maxcontrast: var(--nh-dim) !important;
+	--color-text-maxcontrast-default: var(--nh-dim) !important;
+	--color-text-maxcontrast-background-blur: var(--nh-dim) !important;
+	--color-text-light: var(--nh-text) !important;
+	--color-text-lighter: var(--nh-dim) !important;
+	--color-text-selection: var(--nh-text) !important;
+	--color-background-selection: color-mix(in srgb, var(--nh-hot) 38%, transparent) !important;
+	--color-border: var(--nh-line) !important;
+	--color-border-dark: var(--nh-raise2) !important;
+	--color-border-maxcontrast: var(--nh-edge) !important;
+	--color-loading-light: var(--nh-edge) !important;
+	--color-loading-dark: var(--nh-cold) !important;
+	--color-scrollbar: var(--nh-edge) transparent !important;
+	--color-box-shadow: rgb(0 0 0 / .7) !important;
+	--color-box-shadow-rgb: 0,0,0 !important;
+
+	--color-primary: var(--nh-hot) !important;
+	--color-primary-text: var(--nh-on-hot) !important;
+	--color-primary-hover: var(--nh-hot-hover) !important;
+	--color-primary-element: var(--nh-hot) !important;
+	--color-primary-element-hover: var(--nh-hot-hover) !important;
+	--color-primary-element-text: var(--nh-on-hot) !important;
+	--color-primary-element-text-dark: var(--nh-on-hot) !important;
+	--color-primary-light: var(--nh-tint) !important;
+	--color-primary-light-hover: var(--nh-tint-hover) !important;
+	--color-primary-light-text: var(--nh-tint-text) !important;
+	--color-primary-element-light: var(--nh-tint) !important;
+	--color-primary-element-light-hover: var(--nh-tint-hover) !important;
+	--color-primary-element-light-text: var(--nh-tint-text) !important;
+	--gradient-primary-background: var(--nh-hot) !important;
+
+	--color-element-error: #ff5c6c !important; --color-error: #4d1220 !important; --color-error-hover: #681a2c !important; --color-error-text: #ffc9cf !important; --color-text-error: #ff8c98 !important;
+	--color-element-warning: #ffc84a !important; --color-warning: #43300a !important; --color-warning-hover: #5a410f !important; --color-warning-text: #ffe6ad !important;
+	--color-element-success: #3df0a0 !important; --color-success: #0b3a2b !important; --color-success-hover: #10503b !important; --color-success-text: #bdf9dd !important; --color-text-success: #5df2b0 !important;
+	--color-element-info: #38d5f5 !important; --color-info: #0c3548 !important; --color-info-hover: #124a63 !important; --color-info-text: #b6eefc !important;
+	--color-favorite: var(--nh-spark) !important;
+	--color-mark: #5c4208 !important;
+	--color-background-assistant: var(--nh-raise) !important;
+	--color-border-assistant: linear-gradient(125deg, var(--nh-hot), var(--nh-cold)) !important;
+	--color-element-assistant: linear-gradient(125deg, var(--nh-hot), var(--nh-cold)) !important;
+	--color-element-assistant-icon: linear-gradient(125deg, var(--nh-hot), var(--nh-cold)) !important;
+
+	--background-invert-if-dark: invert(100%) !important;
+	--background-invert-if-bright: no !important;
+	--background-image-invert-if-bright: no !important;
+	--primary-invert-if-bright: invert(100%) !important;
+	--primary-invert-if-dark: no !important;
+	--color-background-plain: var(--nh-ink) !important;
+	--color-background-plain-text: #fff !important;
+	--image-background: var(--nh-city) !important;
+
+	--border-radius-small: 1px !important;
+	--border-radius-element: 2px !important;
+	--border-radius-container: 3px !important;
+	--border-radius-container-large: 3px !important;
+	--border-radius: 1px !important;
+	--border-radius-large: 2px !important;
+	--border-radius-rounded: 3px !important;
+	--border-radius-pill: 2px !important;
+
+	--font-face: 'NH Exo', system-ui, -apple-system, sans-serif, 'Apple Color Emoji' !important;
+}
+html[data-nh] { --nh-bg-c: 13,11,29; --nh-display: 'NH Chakra', 'NH Exo', system-ui, sans-serif; --nh-notch: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); background: var(--nh-ink) !important; }
+html[data-nh=acid] { --nh-bg-c: 7,19,20; }
+html[data-nh=ember] { --nh-bg-c: 24,12,14; }
+
+/* ---------- 3. Backdrop, header ---------- */
+html[data-nh] body {
+	background: var(--nh-ink) var(--nh-city) center bottom / cover no-repeat fixed !important;
+}
+html[data-nh] ::selection { background: var(--nh-hot); color: var(--nh-on-hot); }
+html[data-nh] #header:not(.header-guest) {
+	background: linear-gradient(to bottom, rgb(var(--nh-bg) / .82), rgb(var(--nh-bg) / .2)) !important;
+}
+html[data-nh] #header:not(.header-guest)::after {
+	content: ''; position: absolute; inset: auto 0 0 0; height: 1px; pointer-events: none;
+	background: linear-gradient(90deg, var(--nh-hot), var(--nh-cold) 38%, transparent 82%);
+}
+html[data-nh] #header .logo { filter: drop-shadow(0 0 5px var(--nh-cold)) drop-shadow(0 0 14px var(--nh-hot)); }
+
+/* ---------- 4. Type ---------- */
+html[data-nh] :is(h1, h2, h3, h4, h5, .button-vue, .app-navigation-entry__name, .app-navigation-caption__name, .app-navigation-entry-link, .app-menu-entry__label, .dialog__name, .modal-name, .app-sidebar-header__mainname, th, .app-settings-section__name, .settings-section__name, .files-list__column-sort-button, .fc-col-header-cell, .fc-toolbar-title) {
+	font-family: var(--nh-display) !important;
+}
+html[data-nh] :is(h1, h2, h3):not(.hidden-visually) { letter-spacing: .01em; }
+
+/* ---------- 5. Panels ---------- */
+html[data-nh] #content, html[data-nh] #content-vue, html[data-nh] .content {
+	--nh-frame: color-mix(in srgb, var(--nh-cold) 42%, transparent);
+}
+html[data-nh] #body-user #content:not(.app-dashboard):not(.with-background),
+html[data-nh] #body-settings #content, html[data-nh] #body-public #content {
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--nh-cold) 34%, transparent), 0 0 34px color-mix(in srgb, var(--nh-hot) 22%, transparent);
+}
+html[data-nh] :is(.app-navigation, #app-navigation) { border-inline-end: 1px solid var(--nh-line); }
+html[data-nh] .app-sidebar { border-inline-start: 1px solid color-mix(in srgb, var(--nh-cold) 45%, transparent) !important; }
+
+/* dialogs, menus */
+html[data-nh] .modal-container, html[data-nh] .modal-wrapper .modal-container {
+	border: 1px solid var(--nh-cold) !important;
+	box-shadow: 0 0 40px color-mix(in srgb, var(--nh-cold) 26%, transparent), -5px 0 0 -1px var(--nh-hot) !important;
+}
+html[data-nh] .modal-mask { background-color: rgb(var(--nh-bg) / .72) !important; }
+html[data-nh] .v-popper--theme-dropdown .v-popper__inner, html[data-nh] .v-popper--theme-nc-popover-8 .v-popper__inner, html[data-nh] .header-menu__content, html[data-nh] .popovermenu {
+	border: 1px solid color-mix(in srgb, var(--nh-cold) 60%, transparent) !important;
+	box-shadow: 0 10px 34px rgb(0 0 0 / .65) !important;
+}
+
+/* ---------- 6. Controls ---------- */
+/* Cut corners are the signature; reserved for the main action and the current place. */
+html[data-nh] :is(.button-vue--primary, .button-vue--vue-primary, button.primary, input[type=submit].primary, .button.primary:not(.skip-navigation)) {
+	clip-path: var(--nh-cut, var(--nh-notch)); border-color: transparent !important;
+	background-color: var(--nh-hot) !important; color: var(--nh-on-hot) !important;
+}
+html[data-nh] :is(.button-vue--primary, .button-vue--vue-primary, button.primary):hover:not(:disabled) { background-color: var(--nh-hot-hover) !important; }
+/* clip-path would hide an outer focus ring, so draw it inside */
+html[data-nh] :is(.button-vue--primary, .button-vue--vue-primary, button.primary, input[type=submit].primary):focus-visible {
+	outline: 2px solid var(--nh-on-hot) !important; outline-offset: -5px !important; box-shadow: none !important;
+}
+html[data-nh] .app-navigation-entry.active, html[data-nh] .app-navigation-entry.active:hover { clip-path: var(--nh-notch); }
+html[data-nh] .list-item__wrapper--active > .list-item, html[data-nh] .list-item--active { clip-path: var(--nh-notch); }
+html[data-nh] :is(a, button, input, textarea, select, [tabindex]):focus-visible { outline-color: var(--nh-cold); }
+
+html[data-nh] :is(input, textarea, .input-field__input, .textarea__input):not([type=checkbox], [type=radio], [type=range], [type=submit]):focus {
+	border-color: var(--nh-cold) !important;
+}
+html[data-nh] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-nh] ::-webkit-scrollbar-track { background: transparent; }
+html[data-nh] ::-webkit-scrollbar-thumb { background: var(--nh-raise2); border: 3px solid transparent; background-clip: content-box; }
+html[data-nh] ::-webkit-scrollbar-thumb:hover { background-color: var(--nh-cold); }
+
+/* ---------- 7. Glow (optional) ---------- */
+html[data-nh][data-nh-glow] #app-dashboard > h2 { text-shadow: 0 0 6px var(--nh-hot), 0 0 26px var(--nh-hot); }
+html[data-nh][data-nh-glow] .app-menu-entry--active { filter: drop-shadow(0 0 7px var(--nh-hot)); }
+html[data-nh][data-nh-glow] :is(.app-navigation-entry.active, .files-list__row--active) { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--nh-hot) 45%, transparent)); }
+
+/* ---------- 8. Scanlines (optional) ---------- */
+html[data-nh][data-nh-scan] body::after {
+	content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+	background: repeating-linear-gradient(to bottom, rgb(0 0 0 / .17) 0 1px, transparent 1px 3px);
+}
+@media print { html[data-nh] body::after { display: none !important; } }
+
+/* ---------- 9. Apps ---------- */
+/*APPS*/

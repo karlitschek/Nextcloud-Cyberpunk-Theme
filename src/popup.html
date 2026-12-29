@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Harbor</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body data-palette="night">
+<h1>Neon Harbor</h1>
+<p id="status" role="status">Checking this page</p>
+<button type="button" id="allow" hidden>Turn on for this Nextcloud</button>
+<fieldset>
+<legend>Palette</legend>
+<label class="pal"><input type="radio" name="palette" value="night"><img src="images/city-night.webp" alt=""><span>Night</span></label>
+<label class="pal"><input type="radio" name="palette" value="acid"><img src="images/city-acid.webp" alt=""><span>Acid</span></label>
+<label class="pal"><input type="radio" name="palette" value="ember"><img src="images/city-ember.webp" alt=""><span>Ember</span></label>
+</fieldset>
+<label class="row"><span>Theme on</span><input type="checkbox" role="switch" id="enabled"></label>
+<label class="row" id="siteRow" hidden><span>On for <b id="host"></b></span><input type="checkbox" role="switch" id="site"></label>
+<label class="row"><span>Overdrive</span><input type="checkbox" role="switch" id="overdrive"></label>
+<div id="over">
+<label class="row"><span>Sound effects</span><input type="checkbox" role="switch" id="sound"></label>
+<div id="soundOptions">
+<label class="row"><span>Volume</span><input type="range" id="volume" min="0.1" max="1" step="0.05"></label>
+<label class="row"><span>Typing sounds</span><input type="checkbox" role="switch" id="typing"></label>
+</div>
+<label class="row"><span>Animation</span><input type="checkbox" role="switch" id="motion"></label>
+<label class="row"><span>Drone companion</span><input type="checkbox" role="switch" id="drone"></label>
+<button type="button" id="party">Start the party</button>
+</div>
+<label class="row"><span>Glow</span><input type="checkbox" role="switch" id="glow"></label>
+<label class="row"><span>Scanlines</span><input type="checkbox" role="switch" id="scan"></label>
+<script src="sound.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

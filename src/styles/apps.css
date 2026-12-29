@@ -1,0 +1,45 @@
+/* Dashboard, login */
+html[data-nh] #app-dashboard .panel, html[data-nh] .guest-box {
+	border: 1px solid var(--nh-line); border-top: 2px solid var(--nh-cold); box-shadow: 0 12px 40px rgb(0 0 0 / .45);
+}
+html[data-nh] .guest-content .guest-box { background-color: rgb(var(--nh-bg) / .88) !important; }
+html[data-nh] footer.guest-box { border: 0; }
+
+/* Files: cyan folders, quiet checkboxes, pink kept for what is selected or shared */
+html[data-nh] .files-list__row-icon { color: var(--nh-cold) !important; }
+html[data-nh] .files-list__row-icon .folder-icon, html[data-nh] .files-list__row-icon .folder-open-icon { color: var(--nh-cold) !important; }
+html[data-nh] .checkbox-radio-switch:not(.checkbox-radio-switch--checked, .checkbox-radio-switch--indeterminate, .checkbox-radio-switch-switch) .checkbox-content__icon,
+html[data-nh] .checkbox-radio-switch:not(.checkbox-radio-switch--checked, .checkbox-radio-switch--indeterminate) .checkbox-content__icon > * { color: var(--nh-edge) !important; }
+html[data-nh] .files-list__row-action-sharing-status:not(:has(.button-vue__text:not(:empty))) { color: var(--nh-dim) !important; }
+
+/* Calendar */
+html[data-nh] .fc { --fc-today-bg-color: color-mix(in srgb, var(--nh-hot) 10%, transparent) !important; --fc-now-indicator-color: var(--nh-spark) !important; --fc-border-color: var(--nh-line) !important; }
+html[data-nh] .fc .fc-timegrid-col.fc-day-today, html[data-nh] .fc .fc-daygrid-day.fc-day-today { background-color: color-mix(in srgb, var(--nh-hot) 10%, transparent) !important; }
+
+/* Split buttons keep one silhouette */
+html[data-nh] .action-items:has(> .button-vue--primary + .action-item) { --nh-cut: none; }
+
+/* Mail: the empty pane paints a full-strength accent gradient */
+html[data-nh] .no-message-selected--themed { background-image: radial-gradient(90% 90% at 100% 100%, color-mix(in srgb, var(--nh-hot) 20%, transparent), transparent) !important; }
+
+/* Popovers in current component versions */
+html[data-nh] .v-popper--theme-nc-popover-9 .v-popper__inner { border: 1px solid color-mix(in srgb, var(--nh-cold) 60%, transparent) !important; box-shadow: 0 10px 34px rgb(0 0 0 / .65) !important; }
+
+/* Header search */
+html[data-nh] .unified-search-input__field, html[data-nh] .unified-search-input__field:hover {
+	background-color: rgb(var(--nh-bg) / .72) !important; border: 1px solid var(--nh-line) !important; color: var(--nh-dim) !important;
+}
+html[data-nh] .unified-search-input__field:hover, html[data-nh] .unified-search-input__field:focus-visible { border-color: var(--nh-cold) !important; }
+
+/* Files: "not shared yet" icons stay quiet */
+html[data-nh] .files-list__row-action-sharing-status.button-vue--icon-only, html[data-nh] .files-list__row-action-sharing-status.button-vue--icon-only * { color: var(--nh-edge) !important; }
+
+/* Calendar days outside the current month */
+html[data-nh] .fc .fc-day-other { background-color: rgb(0 0 0 / .28) !important; }
+
+/* Tasks */
+html[data-nh] #content.app-tasks main, html[data-nh] #content-vue.app-tasks main.app-content { background-color: var(--nh-ink) !important; }
+html[data-nh] .app-tasks .task-item .date:not([class*=overdue], [class*=today]) * { color: var(--nh-dim) !important; }
+
+/* Never draw scanlines over someone's photos and videos */
+html[data-nh] body:has(#viewer .modal-mask, .viewer.modal-mask, .modal-mask.viewer)::after { display: none; }

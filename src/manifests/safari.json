@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Neon Harbor for Nextcloud",
+  "description": "A cyberpunk look for Nextcloud 35, with a living city and synthesized sound effects.",
+  "version": "2.1.0",
+  "icons": {
+    "48": "images/icon-48.png",
+    "96": "images/icon-96.png",
+    "128": "images/icon-128.png",
+    "256": "images/icon-256.png",
+    "512": "images/icon-512.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Neon Harbor",
+    "default_icon": {
+      "16": "images/toolbar-16.png",
+      "32": "images/toolbar-32.png",
+      "48": "images/toolbar-48.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "css": [
+        "theme.css"
+      ],
+      "js": [
+        "sound.js",
+        "fx.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
